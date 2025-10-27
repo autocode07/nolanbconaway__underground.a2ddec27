@@ -64,7 +64,7 @@ class Trip(pydantic.BaseModel):
     @property
     def route_id_mapped(self):
         """Find the parent route ID.
-        
+
         This is helpful for grabbing the, e.g., 5 Train when you might have a 5X.
         """
         return metadata.ROUTE_REMAP[self.route_id]
