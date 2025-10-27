@@ -53,12 +53,27 @@ class Trip(pydantic.BaseModel):
     @pydantic.validator("route_id")
     def check_route(cls, route_id):
         """Check for a valid route ID value."""
-        if route_id not in metadata.ROUTE_REMAP:
-            raise ValueError(
-                "Invalid route (%s). Must be one of %s."
-                % (route_id, str(set(metadata.ROUTE_REMAP.keys())))
-            )
-
+        # Empty string is valid (represents unassigned route)
+        if route_id == "":
+            return route_id
+    
+        # Valid MTA route IDs include numbers, letters, and some special cases
+        valid_routes = {
+            # Numbered routes
+            "1", "2", "3", "4", "5", "6", "7",
+            # Lettered routes  
+            "A", "B", "C", "D", "E", "F", "G", "J", "L", "M", "N", "Q", "R", "W", "Z",
+            # Staten Island Railway
+            "SI", "SIR",
+            # Express variants (common ones)
+            "4X", "5X", "6X", "7X",
+            # Shuttle services
+            "S", "FS", "GS", "H", "SS"
+        }
+    
+        if route_id not in valid_routes:
+            raise ValueError(f"Invalid route ID: {route_id}")
+    
         return route_id
 
     @property
