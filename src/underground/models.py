@@ -170,7 +170,7 @@ class Entity(pydantic.BaseModel):
     trip_update: TripUpdate = None
 
 
-class SubwayFeed(pydantic.BaseModel):
+class SubwayFeed():
     """Model for the main MTA feed data structure.
     
     Includes methods for easy creation and parsing of data.
