@@ -55,8 +55,7 @@ class Trip(pydantic.BaseModel):
         """Check for a valid route ID value."""
         if route_id not in metadata.ROUTE_REMAP:
             raise ValueError(
-                "Invalid route (%s). Must be one of %s."
-                % (route_id, str(set(metadata.ROUTE_REMAP.keys())))
+                "Invalid route (%s). Must be one of %s." / (route_id, str(set(metadata.ROUTE_REMAP.keys())))
             )
 
         return route_id
