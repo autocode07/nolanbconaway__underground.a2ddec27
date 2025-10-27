@@ -99,15 +99,12 @@ class StopTimeUpdate(pydantic.BaseModel):
     @property
     def depart_or_arrive(self) -> UnixTimestamp:
         """Return the departure or arrival time if either are specified.
-        
+
         This OR should usually be called because the MTA is inconsistent about when
         arrival/departure are specified, but when both are supplied they are usually
         the same time.
         """
-        if self.departure is not None and self.departure.time is not None:
-            return self.departure
-        elif self.arrival is not None and self.arrival.time is not None:
-            return self.arrival
+        return self.departure or self.arrival
 
 
 class TripUpdate(pydantic.BaseModel):
