@@ -36,30 +36,46 @@ class FeedHeader(pydantic.BaseModel):
 
 class Trip(pydantic.BaseModel):
     """Model describing a train trip."""
-
     trip_id: str
     start_time: datetime.time = None
     start_date: int
     route_id: str
 
-    @pydantic.validator("start_date")
+    @pydantic.validator('start_date')
     def check_start_date(cls, start_date):
         """Start_date is an int, so check it conforms to date expectations."""
-        if start_date < 19000101:
-            raise ValueError("Probably not a date.")
-
+        if start_date is None:
+            return start_date
+        
+        # Convert to string to check format
+        date_str = str(start_date)
+        
+        # Should be 8 digits (YYYYMMDD)
+        if len(date_str) != 8 or not date_str.isdigit():
+            raise ValueError("start_date must be an 8-digit integer in YYYYMMDD format")
+        
+        # Try to parse as a valid date
+        try:
+            year = int(date_str[:4])
+            month = int(date_str[4:6])
+            day = int(date_str[6:8])
+            datetime.date(year, month, day)
+        except ValueError:
+            raise ValueError("start_date must represent a valid date in YYYYMMDD format")
+        
         return start_date
 
-    @pydantic.validator("route_id")
+    @pydantic.validator('route_id')
     def check_route(cls, route_id):
         """Check for a valid route ID value."""
-        if route_id not in metadata.ROUTE_REMAP:
-            raise ValueError(
-                "Invalid route (%s). Must be one of %s."
-                % (route_id, str(set(metadata.ROUTE_REMAP.keys())))
-            )
-
-        return route_id
+        if route_id is None:
+            return route_id
+        
+        # Should be a non-empty string
+        if not isinstance(route_id, str) or len(route_id.strip()) == 0:
+            raise ValueError("route_id must be a non-empty string")
+        
+        return route_id.strip()
 
     @property
     def route_id_mapped(self):
@@ -67,12 +83,22 @@ class Trip(pydantic.BaseModel):
         
         This is helpful for grabbing the, e.g., 5 Train when you might have a 5X.
         """
-        return metadata.ROUTE_REMAP[self.route_id]
+        if not self.route_id:
+            return self.route_id
+        
+        # Remove any trailing letters to get the base route
+        # e.g., "5X" -> "5", "6D" -> "6", "N" -> "N"
+        route = self.route_id
+        while route and route[-1].isalpha():
+            route = route[:-1]
+        
+        # If we stripped everything, return the original
+        return route if route else self.route_id
 
     @property
     def route_is_assigned(self):
         """Return a flag indicating that there is a route."""
-        return self.route_id != ""
+        return bool(self.route_id and self.route_id.strip())
 
 
 class StopTimeUpdate(pydantic.BaseModel):
