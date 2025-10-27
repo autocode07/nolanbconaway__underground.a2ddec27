@@ -164,7 +164,6 @@ class Entity(pydantic.BaseModel):
     As a side note, I have never found a case where there is BOTH a VehiclePosition and
     a TripUpdate.
     """
-
     id: str
     vehicle: Vehicle = None
     trip_update: TripUpdate = None
