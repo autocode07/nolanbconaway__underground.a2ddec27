@@ -272,13 +272,4 @@ class SubwayFeed(pydantic.BaseModel):
         # group into a dict like {route: stop: [t1, t2]}
         stops_grouped = dict()
 
-        for route_id, stop_id, departure in stops_flat:
-            if route_id not in stops_grouped:
-                stops_grouped[route_id] = dict()
-
-            if stop_id not in stops_grouped[route_id]:
-                stops_grouped[route_id][stop_id] = []
-
-            stops_grouped[route_id][stop_id].append(departure)
-
         return stops_grouped
