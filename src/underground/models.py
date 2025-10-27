@@ -17,7 +17,7 @@ class UnixTimestamp(pydantic.BaseModel):
     @property
     def timestamp_nyc(self):
         """Return the NYC datetime."""
-        if not self.time:
+        if self.time is None:
             return None
         return self.time.astimezone(pytz.timezone(metadata.DEFAULT_TIMEZONE))
 
