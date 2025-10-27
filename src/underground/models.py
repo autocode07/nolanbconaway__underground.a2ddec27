@@ -151,7 +151,6 @@ class Vehicle(pydantic.BaseModel):
     moving, it is recommended that feed consumers use the origin terminal departure to 
     determine a train stalled condition. 
     """
-
     trip: Trip
     timestamp: datetime.datetime = None
     current_stop_sequence: int = None
