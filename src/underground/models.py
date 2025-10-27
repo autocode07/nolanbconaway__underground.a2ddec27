@@ -179,38 +179,6 @@ class SubwayFeed(pydantic.BaseModel):
     header: FeedHeader
     entity: typing.List[Entity]
 
-    @staticmethod
-    def get(route_or_url: str, retries: int = 100, api_key: str = None) -> "SubwayFeed":
-        """Request feed data from the MTA.
-        
-        Parameters
-        ----------
-        route_or_url : str
-            Route ID or feed url (per ``https://api.mta.info/#/subwayRealTimeFeeds``). 
-            If a route, the URL for that route is looked up. All routes served by that 
-            URL will be included in the result.
-        retries : int
-            Number of retry attempts, with 1 second timeout between attempts.
-            Set to -1 for unlimited. Default 100. 
-        api_key : str
-            MTA API key. If not provided, it will be read from the $MTA_API_KEY env 
-            variable.
-
-        Returns
-        -------
-        SubwayFeed
-            An instance of the SubwayFeed class with the requested data.
-        
-        """
-        return SubwayFeed(
-            **feed.request_robust(
-                route_or_url=route_or_url,
-                retries=retries,
-                api_key=api_key,
-                return_dict=True,
-            )
-        )
-
     def extract_stop_dict(
         self, timezone: str = metadata.DEFAULT_TIMEZONE, stalled_timeout: int = 90
     ) -> dict:
