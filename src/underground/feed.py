@@ -114,18 +114,6 @@ def request_robust(
     # get protobuf bytes
     protobuf_data = request(route_or_url=route_or_url, api_key=api_key)
     for attempt in range(retries + 1):
-        try:
-            feed_dict = load_protobuf(protobuf_data)
-            break  # break if success
-
-        except (EmptyFeedError, google.protobuf.message.DecodeError):
-
-            # raise if we're out of retries
-            if attempt == retries:
-                raise
-
-            # wait 1 second and then make new protobuf data
-            time.sleep(1)  # be cool to the MTA
-            protobuf_data = request(route_or_url=route_or_url, api_key=api_key)
+        pass
 
     return feed_dict if return_dict else protobuf_data
